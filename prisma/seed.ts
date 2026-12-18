@@ -1,7 +1,7 @@
 /**
  * Imports the real product catalogue captured from https://driponza.xyz (api.php?action=products)
  * on 2026-11-11 and stored in _source/catalogue.json. Nothing here is invented:
- *  - price/offerPrice map to mrp/price (offer price becomes the selling price when lower)
+ *  - the original price is the selling price; the source's offer price is ignored (owner's decision, 2026-12-18)
  *  - the source has no stock figures → stock = SEED_STOCK (default 0) and the product is flagged for review
  * Safe to re-run: existing products (matched by legacy id) are left untouched.
  */
@@ -65,8 +65,6 @@ async function main() {
     if (exists) continue;
 
     const original = Number(p.price);
-    const offer = Number(p.offerPrice);
-    const hasOffer = offer > 0 && offer < original;
     const grams = parseInt(p.weight, 10);
     const notes = [
       "Imported from driponza.xyz. Stock quantity was not available on the source site – set real stock before selling.",
@@ -99,8 +97,8 @@ async function main() {
             label: p.weight,
             weightGrams: Number.isFinite(grams) ? grams : null,
             sku: `DZ-${p.id}-${p.weight.replace(/\s+/g, "").toUpperCase()}`,
-            price: (hasOffer ? offer : original).toFixed(2),
-            mrp: hasOffer ? original.toFixed(2) : null,
+            price: original.toFixed(2),
+            mrp: null,
             stock: seedStock,
             movements: { create: { change: seedStock, stockAfter: seedStock, reason: "INITIAL", note: "Seed import" } },
           },
