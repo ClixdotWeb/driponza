@@ -317,6 +317,7 @@ export async function saveSettingsAction(_: FormState, form: FormData): Promise<
         await saveSetting("business", {
           legalName: str("legalName"),
           gstin: str("gstin").toUpperCase(),
+          fssai: str("fssai").replace(/\s/g, ""),
           invoicePrefix: str("invoicePrefix").toUpperCase(),
           invoiceFooter: str("invoiceFooter"),
           stateOfSupply: str("stateOfSupply"),

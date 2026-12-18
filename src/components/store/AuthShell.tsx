@@ -34,7 +34,7 @@ export function AuthShell({ title, subtitle, children }: { title: React.ReactNod
             <br />
             <em className="text-leaf-200">Bold Flavour.</em>
           </p>
-          <p className="mt-4 hidden max-w-sm text-sm text-ivory-50/75 lg:block">Carefully selected whole spices from Kozhikode – rich aroma, authentic taste, thoughtfully packed.</p>
+          <p className="mt-4 hidden max-w-sm text-sm text-ivory-50/75 lg:block">Carefully selected whole spices – rich aroma, authentic taste, thoughtfully packed.</p>
         </div>
       </aside>
 

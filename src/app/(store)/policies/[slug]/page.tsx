@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHero } from "@/components/store/PageHero";
+import { TermsContent } from "@/components/store/TermsContent";
 import { getSettings } from "@/lib/settings";
 
 const TITLES = { privacy: "Privacy policy", terms: "Terms & conditions", shipping: "Shipping policy", returns: "Returns & refunds" } as const;
@@ -14,8 +15,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PolicyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!(slug in TITLES)) notFound();
-  const { policies, contact } = await getSettings();
+  const settings = await getSettings();
+  const { policies, contact } = settings;
   const body = policies[slug as Slug];
+
+  // Built-in terms until the admin writes their own in Admin → Settings → Policies.
+  if (slug === "terms" && !body.trim()) return <TermsContent settings={settings} />;
 
   return (
     <>

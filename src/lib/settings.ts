@@ -64,6 +64,8 @@ export const bankSchema = z.object({
 export const businessSchema = z.object({
   legalName: z.string().max(160),
   gstin: z.string().max(15),
+  /** FSSAI registration / licence number, shown in the footer and on invoices. */
+  fssai: z.string().max(20),
   invoicePrefix: z.string().regex(/^[A-Z0-9-]{0,12}$/, "Capital letters, digits and dashes only"),
   invoiceFooter: z.string().max(500),
   stateOfSupply: z.string().max(60),
@@ -82,8 +84,9 @@ export const DEFAULTS = {
     whatsapp: "919946717137",
     email: "driponzatrading@gmail.com",
     website: "www.driponzatrading.com",
-    addressLines: ["60/5161, Kedar Tower", "Puthiyapalam, Chalapuram", "Kozhikode, Kerala 673002", "India"],
-    mapUrl: "https://www.google.com/maps/search/?api=1&query=Kedar+Tower+Puthiyapalam+Chalapuram+Kozhikode+673002",
+    // Principal place of business as on the GST registration certificate (33AALCD9690B1ZJ).
+    addressLines: ["Door No. 22, Sathuryan Complex", "Royappa Gounder Enclave", "Coimbatore, Tamil Nadu 641035", "India"],
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Sathuryan+Complex+Royappa+Gounder+Enclave+Saravanampatti+Coimbatore+641035",
     instagram: "",
     facebook: "",
     youtube: "",
@@ -121,7 +124,15 @@ export const DEFAULTS = {
   policies: { privacy: "", terms: "", shipping: "", returns: "" },
   // AWAITING BUSINESS DETAILS – nothing here is invented; the owner fills these in Admin → Settings.
   bank: { accountName: "", bankName: "", accountNumber: "", ifsc: "", branch: "", upiId: "", instructions: "" },
-  business: { legalName: "Driponza", gstin: "", invoicePrefix: "DZ", invoiceFooter: "", stateOfSupply: "Kerala" },
+  // From the GST registration certificate (REG-06, 22/10/2026) and FSSAI registration (issued 15/09/2026).
+  business: {
+    legalName: "Driponza Trading Private Limited",
+    gstin: "33AALCD9690B1ZJ",
+    fssai: "22426557000645",
+    invoicePrefix: "DZ",
+    invoiceFooter: "",
+    stateOfSupply: "Tamil Nadu",
+  },
 };
 
 const schemas = {
@@ -140,13 +151,32 @@ export function bankTransferReady(s: Settings) {
 export type SettingKey = keyof typeof schemas;
 export type Settings = { [K in SettingKey]: z.infer<(typeof schemas)[K]> };
 
+/** Kozhikode address used before the GST registration; rows still holding it move to the GST address. */
+const OLD_ADDRESS_MARKER = "Kedar Tower";
+
+/** Brings rows saved before the GST/FSSAI registrations up to date, without touching values an admin changed. */
+function upgradeRow(key: SettingKey, value: Record<string, unknown>) {
+  if (key === "contact") {
+    const lines = value.addressLines;
+    if (Array.isArray(lines) && lines.some((l) => typeof l === "string" && l.includes(OLD_ADDRESS_MARKER))) {
+      return { ...value, addressLines: DEFAULTS.contact.addressLines, mapUrl: DEFAULTS.contact.mapUrl };
+    }
+  }
+  if (key === "business" && !value.gstin) {
+    // Not yet registered when saved: take the registered name, GSTIN and Tamil Nadu state of supply.
+    const { legalName, gstin, stateOfSupply } = DEFAULTS.business;
+    return { ...value, legalName: !value.legalName || value.legalName === "Driponza" ? legalName : value.legalName, gstin, stateOfSupply };
+  }
+  return value;
+}
+
 export const getSettings = cache(async (): Promise<Settings> => {
   const rows = await db.setting.findMany({ where: { key: { in: Object.keys(schemas) } } });
   const out = structuredClone(DEFAULTS) as Settings;
   for (const row of rows) {
     const key = row.key as SettingKey;
     if (!(key in schemas)) continue;
-    const merged = { ...DEFAULTS[key], ...(row.value as object) };
+    const merged = { ...DEFAULTS[key], ...upgradeRow(key, row.value as Record<string, unknown>) };
     const parsed = schemas[key].safeParse(merged);
     if (parsed.success) (out as Record<string, unknown>)[key] = parsed.data;
   }

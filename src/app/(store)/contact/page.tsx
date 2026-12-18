@@ -6,7 +6,7 @@ import { getSettings } from "@/lib/settings";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ContactForm } from "@/components/store/CustomerForms";
 
-export const metadata: Metadata = { title: "Contact", description: "Get in touch with Driponza – Kozhikode, Kerala." };
+export const metadata: Metadata = { title: "Contact", description: "Get in touch with Driponza – Coimbatore, Tamil Nadu." };
 
 export default async function ContactPage() {
   const [{ contact }, user] = await Promise.all([getSettings(), getCurrentUser()]);

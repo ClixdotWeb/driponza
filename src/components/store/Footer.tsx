@@ -5,7 +5,7 @@ import { NewsletterForm } from "@/components/store/NewsletterForm";
 import type { Settings } from "@/lib/settings";
 
 export function Footer({ settings, categories }: { settings: Settings; categories: { name: string; slug: string }[] }) {
-  const { contact } = settings;
+  const { contact, business } = settings;
   const socials = [
     { label: "Instagram", href: contact.instagram },
     { label: "Facebook", href: contact.facebook },
@@ -79,6 +79,23 @@ export function Footer({ settings, categories }: { settings: Settings; categorie
               <a href={`mailto:${contact.email}`} className="break-all hover:text-green-600">{contact.email}</a>
             </li>
           </ul>
+          {(business.fssai || business.gstin) && (
+            <div className="mt-6 flex items-center gap-4 rounded-2xl border border-forest-800/15 bg-ivory-50/60 px-4 py-3">
+              {business.fssai && (
+                <span className="shrink-0 font-[family-name:var(--font-display)] text-2xl italic leading-none text-forest-800" aria-hidden>
+                  fssai
+                </span>
+              )}
+              <dl className="text-xs leading-relaxed text-forest-800/80">
+                {business.fssai && (
+                  <div><dt className="inline">FSSAI Reg. No. </dt><dd className="inline font-mono font-medium text-forest-900">{business.fssai}</dd></div>
+                )}
+                {business.gstin && (
+                  <div><dt className="inline">GSTIN </dt><dd className="inline font-mono font-medium text-forest-900">{business.gstin}</dd></div>
+                )}
+              </dl>
+            </div>
+          )}
           <div className="mt-8">
             <h3 className="eyebrow text-green-600">Newsletter</h3>
             <p className="mt-2 text-sm text-forest-800/75">New harvests and offers, now and then.</p>
@@ -97,7 +114,7 @@ export function Footer({ settings, categories }: { settings: Settings; categorie
       </div>
       <div className="border-t border-forest-800/15">
         <div className="container-x flex flex-col gap-2 py-6 text-xs text-forest-800/60 md:flex-row md:justify-between">
-          <span>© {new Date().getFullYear()} Driponza. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {business.legalName || "Driponza"}. All rights reserved.</span>
           <span>Pure Spices. Bold Flavour.</span>
         </div>
       </div>

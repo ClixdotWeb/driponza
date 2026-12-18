@@ -39,6 +39,7 @@ export async function renderInvoicePdf(orderId: string) {
   text(page, `${contact.phone}  ·  ${contact.email}`.replace("·", "|"), 48, y, { color: grey });
   y -= 12;
   if (business.gstin) { text(page, `GSTIN: ${business.gstin}`, 48, y, { f: bold }); y -= 12; }
+  if (business.fssai) { text(page, `FSSAI Reg. No.: ${business.fssai}`, 48, y, { f: bold }); y -= 12; }
 
   let ry = 782;
   for (const [k, v] of [

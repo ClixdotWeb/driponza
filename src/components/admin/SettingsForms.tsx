@@ -126,6 +126,7 @@ export function BusinessForm({ business }: { business: Settings["business"] }) {
       <div className="md:col-span-2"><FormMessage state={state} /></div>
       <Input label="Legal / trade name (on invoices)" name="legalName" defaultValue={business.legalName} />
       <Input label="GSTIN (leave empty if not registered)" name="gstin" defaultValue={business.gstin} maxLength={15} />
+      <Input label="FSSAI registration / licence no." name="fssai" defaultValue={business.fssai} maxLength={20} />
       <Input label="Invoice number prefix" name="invoicePrefix" defaultValue={business.invoicePrefix} maxLength={12} />
       <Input label="State of supply (CGST+SGST vs IGST)" name="stateOfSupply" defaultValue={business.stateOfSupply} />
       <Area label="Invoice footer (optional)" name="invoiceFooter" defaultValue={business.invoiceFooter} className="md:col-span-2" />
