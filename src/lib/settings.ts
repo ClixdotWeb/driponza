@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { PRIVACY_POLICY } from "@/lib/policy-texts";
 
 // All defaults below are taken from the existing driponza.xyz site or the supplied address.
 // Admins edit them in /admin/content without code changes.
@@ -121,7 +122,7 @@ export const DEFAULTS = {
     whatsappOrdering: true,
     shippingConfigured: false,
   },
-  policies: { privacy: "", terms: "", shipping: "", returns: "" },
+  policies: { privacy: PRIVACY_POLICY, terms: "", shipping: "", returns: "" },
   // AWAITING BUSINESS DETAILS – nothing here is invented; the owner fills these in Admin → Settings.
   bank: { accountName: "", bankName: "", accountNumber: "", ifsc: "", branch: "", upiId: "", instructions: "" },
   // From the GST registration certificate (REG-06, 22/10/2026) and FSSAI registration (issued 15/09/2026).
@@ -176,7 +177,9 @@ export const getSettings = cache(async (): Promise<Settings> => {
   for (const row of rows) {
     const key = row.key as SettingKey;
     if (!(key in schemas)) continue;
-    const merged = { ...DEFAULTS[key], ...upgradeRow(key, row.value as Record<string, unknown>) };
+    const merged: Record<string, unknown> = { ...DEFAULTS[key], ...upgradeRow(key, row.value as Record<string, unknown>) };
+    // A policy saved empty falls back to the supplied default text.
+    if (key === "policies") for (const [k, v] of Object.entries(DEFAULTS.policies)) if (!merged[k]) merged[k] = v;
     const parsed = schemas[key].safeParse(merged);
     if (parsed.success) (out as Record<string, unknown>)[key] = parsed.data;
   }
